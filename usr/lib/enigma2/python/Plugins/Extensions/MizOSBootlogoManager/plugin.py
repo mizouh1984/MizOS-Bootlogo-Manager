@@ -194,4 +194,239 @@ class MizOSBootlogoManager(Screen):
         <widget name="key_green" position="428,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#FFFFFF" backgroundColor="#2E7D32" transparent="1" zPosition="3" />
 
         <eLabel position="816,802" size="355,68" backgroundColor="#F9A825" zPosition="2" />
-        <widget name="
+        <widget name="key_yellow" position="816,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#000000" backgroundColor="#F9A825" transparent="1" zPosition="3" />
+
+        <eLabel position="1205,802" size="355,68" backgroundColor="#1565C0" zPosition="2" />
+        <widget name="key_blue" position="1205,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#FFFFFF" backgroundColor="#1565C0" transparent="1" zPosition="3" />
+    </screen>
+    """
+
+    def __init__(self, session):
+        Screen.__init__(self, session)
+        self.cfg = load_config()
+        self.view_mode = "MVI"  # MVI | GITHUB | CUSTOM
+        self.entries = []
+
+        self["status"] = Label("")
+        self["btn_update"] = Label("INFO : Auto Update")
+        self["key_red"] = Label("Close")
+        self["key_green"] = Label("Apply")
+        self["key_yellow"] = Label("Rotating Mode")
+        self["key_blue"] = Label("GitHub Online")
+        self["list"] = BootlogoList([])
+
+        self["actions"] = ActionMap(
+            ["OkCancelActions", "ColorActions", "EPGSelectActions", "MenuActions"],
+            {
+                "cancel": self.on_red,
+                "red": self.on_red,
+                "green": self.on_green,
+                "ok": self.on_green,
+                "yellow": self.on_yellow,
+                "blue": self.on_blue,
+                "info": self.check_update,
+                "menu": self.check_update,
+            },
+            -1,
+        )
+
+        self.onLayoutFinish.append(self.load_mvi_list)
+
+    def update_status(self):
+        if self.view_mode == "MVI":
+            txt = "v{}  |  Mode: {}  |  Active: {}  |  Local MVI".format(
+                PLUGIN_VERSION, self.cfg.get("mode", "STATIC"), self.cfg.get("active", "-")
+            )
+            self["key_red"].setText("Close")
+            self["key_green"].setText("Apply")
+            self["key_blue"].setText("GitHub Online")
+        elif self.view_mode == "GITHUB":
+            repo = self.cfg.get("custom_repo", "").strip() or "{}/{}".format(GITHUB_USER, GITHUB_REPO)
+            txt = "v{}  |  GitHub Online Bootlogos  |  Repo: {}".format(PLUGIN_VERSION, repo)
+            self["key_red"].setText("Back")
+            self["key_green"].setText("Download & Apply")
+            self["key_blue"].setText("USB/HDD Images")
+        else:
+            txt = "v{}  |  Custom Images (USB/HDD/MMC)  |  /media/hdd/bootlogos/".format(PLUGIN_VERSION)
+            self["key_red"].setText("Back")
+            self["key_green"].setText("Convert & Apply")
+            self["key_blue"].setText("Rescan")
+        self["status"].setText(txt)
+
+    def load_mvi_list(self):
+        self.view_mode = "MVI"
+        self.entries = get_mvi_files()
+        active_name = self.cfg.get("active", "")
+        ui_list = []
+
+        for name, path, size_kb in self.entries:
+            is_act = (name == active_name)
+            label = "{}  ({:.1f} KB){}".format(format_display_name(name), size_kb, "  [ACTIVE]" if is_act else "")
+            ui_list.append(make_list_entry(label, is_act))
+
+        if not ui_list:
+            ui_list.append(make_list_entry("No local .mvi files found. Press Blue for GitHub Online."))
+
+        self["list"].setList(ui_list)
+        self.update_status()
+
+    def load_github_list(self):
+        self.view_mode = "GITHUB"
+        self.entries = []
+        ui_list = []
+        try:
+            self.entries = fetch_github_bootlogos(self.cfg)
+            active_name = self.cfg.get("active", "")
+            for name, url, size_kb in self.entries:
+                is_act = (name == active_name)
+                label = "{}  ({:.1f} KB)  [GitHub]{}".format(
+                    format_display_name(name), size_kb, "  [ACTIVE]" if is_act else ""
+                )
+                ui_list.append(make_list_entry(label, is_act))
+            if not ui_list:
+                ui_list.append(make_list_entry("No .mvi files found in the GitHub folder."))
+        except Exception as e:
+            ui_list.append(make_list_entry("GitHub API Error: {}".format(str(e))))
+
+        self["list"].setList(ui_list)
+        self.update_status()
+
+    def load_custom_list(self):
+        self.view_mode = "CUSTOM"
+        self.entries = scan_custom_images()
+        ui_list = []
+
+        for name, path, size_kb in self.entries:
+            folder = os.path.basename(os.path.dirname(path))
+            label = "{}  ({:.1f} KB)  [{}]".format(name, size_kb, folder)
+            ui_list.append(make_list_entry(label, False))
+
+        if not ui_list:
+            ui_list.append(make_list_entry("No JPG/PNG found. Place images in /media/hdd/bootlogos/ or /media/usb/bootlogos/"))
+
+        self["list"].setList(ui_list)
+        self.update_status()
+
+    def on_red(self):
+        if self.view_mode in ("GITHUB", "CUSTOM"):
+            self.load_mvi_list()
+        else:
+            self.close()
+
+    def on_green(self):
+        idx = self["list"].getSelectedIndex()
+        if not self.entries or idx < 0 or idx >= len(self.entries):
+            return
+
+        name, target, _ = self.entries[idx]
+        if self.view_mode == "MVI":
+            try:
+                shutil.copy2(target, ACTIVE_BOOTLOGO)
+                self.cfg["active"] = name
+                save_config(self.cfg)
+                self.load_mvi_list()
+                self.session.open(MessageBox, "Bootlogo applied:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
+            except Exception as e:
+                self.session.open(MessageBox, "Error copying file:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+        elif self.view_mode == "GITHUB":
+            self.download_and_apply_github(name, target)
+        else:
+            self.convert_and_apply_image(target, name)
+
+    def download_and_apply_github(self, name, url):
+        tmp_path = os.path.join("/tmp", name)
+        local_dir = "/usr/share/mizos/bootlogos"
+        try:
+            req = Request(url, headers={"User-Agent": "MizOS-Bootlogo-Manager/{}".format(PLUGIN_VERSION)})
+            content = urlopen(req, timeout=20).read()
+            with open(tmp_path, "wb") as f:
+                f.write(content)
+            shutil.copy2(tmp_path, ACTIVE_BOOTLOGO)
+            if not os.path.exists(local_dir):
+                os.makedirs(local_dir)
+            shutil.copy2(tmp_path, os.path.join(local_dir, name))
+            self.cfg["active"] = name
+            save_config(self.cfg)
+            self.load_github_list()
+            self.session.open(MessageBox, "Downloaded and applied:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
+        except Exception as e:
+            self.session.open(MessageBox, "Download failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+
+    def convert_and_apply_image(self, img_path, img_name):
+        out_mvi = "/tmp/custom_bootlogo.mvi"
+        cmd = 'ffmpeg -y -i "{}" -s 1920x1080 -f mpeg2video -b:v 8000k "{}"'.format(img_path, out_mvi)
+        try:
+            res = subprocess.call(cmd, shell=True)
+            if res == 0 and os.path.exists(out_mvi):
+                shutil.copy2(out_mvi, ACTIVE_BOOTLOGO)
+                self.cfg["active"] = img_name
+                save_config(self.cfg)
+                self.session.open(MessageBox, "Image converted and applied:\n{}".format(img_name), MessageBox.TYPE_INFO, timeout=4)
+            else:
+                self.session.open(MessageBox, "Conversion failed. Make sure ffmpeg is installed.", MessageBox.TYPE_ERROR, timeout=5)
+        except Exception as e:
+            self.session.open(MessageBox, "Error: {}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+
+    def on_yellow(self):
+        cur = self.cfg.get("mode", "STATIC")
+        new_mode = "ROTATING" if cur == "STATIC" else "STATIC"
+        self.cfg["mode"] = new_mode
+        save_config(self.cfg)
+        self.update_status()
+        self.session.open(MessageBox, "Mode changed to: {}".format(new_mode), MessageBox.TYPE_INFO, timeout=3)
+
+    def on_blue(self):
+        if self.view_mode == "MVI":
+            self.load_github_list()
+        elif self.view_mode == "GITHUB":
+            self.load_custom_list()
+        else:
+            self.load_custom_list()
+
+    def check_update(self):
+        try:
+            req = Request(VERSION_URL, headers={"User-Agent": "Mozilla/5.0"})
+            data = urlopen(req, timeout=8).read().decode("utf-8")
+            info = json.loads(data)
+            latest = info.get("version", PLUGIN_VERSION)
+            ipk_url = info.get("download_url", "")
+            notes = info.get("changelog", "")
+
+            if latest != PLUGIN_VERSION and ipk_url:
+                self.update_url = ipk_url
+                msg = "New update available: v{}\nCurrent version: v{}\n\nChangelog:\n{}\n\nUpdate now?".format(
+                    latest, PLUGIN_VERSION, notes
+                )
+                self.session.openWithCallback(self.do_update, MessageBox, msg, MessageBox.TYPE_YESNO)
+            else:
+                self.session.open(MessageBox, "You are on the latest version (v{}).".format(PLUGIN_VERSION), MessageBox.TYPE_INFO, timeout=4)
+        except Exception as e:
+            self.session.open(MessageBox, "Update check failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+
+    def do_update(self, confirmed):
+        if not confirmed:
+            return
+        tmp_ipk = "/tmp/mizos-bootlogo-update.ipk"
+        try:
+            req = Request(self.update_url, headers={"User-Agent": "Mozilla/5.0"})
+            with open(tmp_ipk, "wb") as f:
+                f.write(urlopen(req, timeout=20).read())
+            subprocess.call("opkg install --force-overwrite {}".format(tmp_ipk), shell=True)
+            self.session.open(MessageBox, "Update installed! Please restart Enigma2 GUI.", MessageBox.TYPE_INFO, timeout=5)
+        except Exception as e:
+            self.session.open(MessageBox, "Update failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+
+
+def main(session, **kwargs):
+    session.open(MizOSBootlogoManager)
+
+
+def Plugins(**kwargs):
+    return [
+        PluginDescriptor(
+            name="MizOS Bootlogo Manager",
+            description="Full-HD Bootlogo Manager by mizouh1984",
+            where=PluginDescriptor.WHERE_PLUGINMENU,
+            fnc=main,
+        )
+    ]
