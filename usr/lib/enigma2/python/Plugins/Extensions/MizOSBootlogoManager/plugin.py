@@ -378,11 +378,9 @@ class MizOSBootlogoManager(Screen):
                 self.cfg["active"] = name
                 save_config(self.cfg)
                 self.load_mvi_list()
-                self.session.open(MessageBox, "Bootlogo applied:
-{}".format(name), MessageBox.TYPE_INFO, timeout=4)
+                self.session.open(MessageBox, "Bootlogo applied:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
             except Exception as e:
-                self.session.open(MessageBox, "Error copying file:
-{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+                self.session.open(MessageBox, "Error copying file:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
         elif self.view_mode == "GITHUB":
             self.download_and_apply_github(name, target)
         else:
@@ -403,11 +401,9 @@ class MizOSBootlogoManager(Screen):
             self.cfg["active"] = name
             save_config(self.cfg)
             self.load_github_list()
-            self.session.open(MessageBox, "Downloaded and applied:
-{}".format(name), MessageBox.TYPE_INFO, timeout=4)
+            self.session.open(MessageBox, "Downloaded and applied:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
         except Exception as e:
-            self.session.open(MessageBox, "Download failed:
-{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+            self.session.open(MessageBox, "Download failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
 
     def convert_and_apply_image(self, img_path, img_name):
         out_mvi = "/tmp/custom_bootlogo.mvi"
@@ -418,8 +414,7 @@ class MizOSBootlogoManager(Screen):
                 shutil.copy2(out_mvi, ACTIVE_BOOTLOGO)
                 self.cfg["active"] = img_name
                 save_config(self.cfg)
-                self.session.open(MessageBox, "Image converted and applied:
-{}".format(img_name), MessageBox.TYPE_INFO, timeout=4)
+                self.session.open(MessageBox, "Image converted and applied:\n{}".format(img_name), MessageBox.TYPE_INFO, timeout=4)
             else:
                 self.session.open(MessageBox, "Conversion failed. Make sure ffmpeg is installed.", MessageBox.TYPE_ERROR, timeout=5)
         except Exception as e:
@@ -467,8 +462,7 @@ class MizOSBootlogoManager(Screen):
                     timeout=4,
                 )
         except Exception as e:
-            self.session.open(MessageBox, "Update check failed:
-{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+            self.session.open(MessageBox, "Update check failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
 
     def do_update(self, confirmed):
         if not confirmed:
@@ -481,8 +475,7 @@ class MizOSBootlogoManager(Screen):
             subprocess.call("opkg install --force-overwrite {}".format(tmp_ipk), shell=True)
             self.session.open(MessageBox, "Update installed! Please restart Enigma2 GUI.", MessageBox.TYPE_INFO, timeout=5)
         except Exception as e:
-            self.session.open(MessageBox, "Update failed:
-{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
+            self.session.open(MessageBox, "Update failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
 
 
 def main(session, **kwargs):
