@@ -269,4 +269,341 @@
 
     .stat-label {
       color: var(--muted);
-      font-size
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1.2;
+    }
+
+    .stat-card.highlight .stat-value {
+      color: #6ee7b7;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* Sections */
+    section { margin-top: 44px; }
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 6px;
+      height: 26px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--gold-light), var(--emerald));
+    }
+
+    /* Install Box */
+    .install-box {
+      background: rgba(5, 9, 8, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .install-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .window-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .window-dots span:nth-child(1) { background: #ef4444; }
+    .window-dots span:nth-child(2) { background: #f59e0b; }
+    .window-dots span:nth-child(3) { background: #10b981; }
+
+    .install-cmd {
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.93rem;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .install-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+      padding: 24px;
+      transition: all 0.22s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border);
+      background: var(--card-hover);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feature-card h3 { color: #e2e8f0; margin-bottom: 8px; font-size: 1.15rem; font-weight: 800; }
+    .feature-card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* Footer */
+    footer {
+      margin-top: 58px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      padding-top: 26px;
+    }
+
+    footer a { color: var(--gold-light); text-decoration: none; font-weight: 700; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="nav-brand">
+        <div class="nav-logo-badge">M2</div>
+        <span>MizOS Bootlogo Manager</span>
+      </div>
+      <div class="nav-status">
+        <span class="pulse-dot"></span>
+        <span>متصل مباشرة بـ GitHub</span>
+      </div>
+    </nav>
+
+    <header>
+      <div class="badge">✨ Enigma2 Plugin • 4K UHD & Full-HD</div>
+      <div class="brand-logo">MizOS Bootlogo Manager</div>
+      <p>
+        مدير شعارات الإقلاع الاحترافي لأجهزة Enigma2 من تطوير <strong>mizou1984</strong> —
+        يتضمن واجهة Full-HD، خلفيات 4K حصرية باللمسة الزمردية والذهبية بصيغة <code>.mvi</code>، وتحديثات تلقائية مباشرة من GitHub عبر زر <strong>INFO</strong>.
+      </p>
+      <div class="cta-group">
+        <a id="download-btn" class="btn btn-primary" href="https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/latest" target="_blank">
+          ⬇ تحميل آخر إصدار (.ipk)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/mizouh1984/MizOS-Bootlogo-Manager" target="_blank">
+          ★ المستودع على GitHub
+        </a>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">آخر إصدار متاح</div>
+        <div class="stat-value" id="latest-version">جاري التحميل...</div>
+        <div class="stat-sub" id="release-date">—</div>
+      </div>
+      <div class="stat-card highlight">
+        <div class="stat-label">تحميلات آخر إصدار</div>
+        <div class="stat-value" id="latest-downloads">--</div>
+        <div class="stat-sub">الإصدار الحالي فقط</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">إجمالي التحميلات</div>
+        <div class="stat-value" id="total-downloads">--</div>
+        <div class="stat-sub">جميع الإصدارات</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">عدد النجوم</div>
+        <div class="stat-value" id="repo-stars">--</div>
+        <div class="stat-sub">تقييم GitHub</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">حجم الحزمة</div>
+        <div class="stat-value" id="asset-size">--</div>
+        <div class="stat-sub">ملف .ipk</div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="section-title">التثبيت السريع عبر Telnet / SSH</h2>
+      <div class="install-box">
+        <div class="install-header">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+          <span>Enigma2 Root Terminal</span>
+        </div>
+        <div class="install-cmd" id="install-command">
+          wget -q --no-check-certificate https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/latest/download/enigma2-plugin-extensions-mizos-bootlogo-manager_all.ipk -O /tmp/mizos.ipk && opkg install --force-overwrite --force-reinstall /tmp/mizos.ipk
+        </div>
+        <div class="install-actions">
+          <button class="btn btn-secondary" id="copy-btn" onclick="copyCmd()">نسخ الأمر</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">أبرز المميزات</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>خلفيات 4K حصرية</h3>
+          <p>مجموعة شعارات إقلاع مصممة خصيصاً باللمسة الزمردية والذهبية وشعار M2 MizOS جاهزة بصيغة .mvi.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>تحديث تلقائي (OTA)</h3>
+          <p>اضغط زر INFO داخل البلوجن للتحقق من أحدث إصدار على GitHub وتثبيته مباشرة بضغطة واحدة.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🖥️</div>
+          <h3>واجهة Full-HD أنيقة</h3>
+          <p>تصميم 1920x1080 واضح مع أزرار تحكم عالية التباين ودعم استعراض الصور من USB/HDD/MMC.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>توافق شامل مع Enigma2</h3>
+          <p>يعمل بسلاسة على أجهزة Vu+ Duo 4K SE وDreambox وبقية أجهزة Enigma2 الحديثة بنظام Python 3.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      تطوير <a href="https://github.com/mizouh1984" target="_blank">mizouh1984</a> • جميع الحقوق محفوظة © 2027 MizOS Bootlogo Manager
+    </footer>
+  </div>
+
+  <script>
+    const REPO = 'mizouh1984/MizOS-Bootlogo-Manager';
+
+    async function loadGitHubStats() {
+      try {
+        const [repoRes, relRes, allRelRes] = await Promise.all([
+          fetch(`https://api.github.com/repos/${REPO}`),
+          fetch(`https://api.github.com/repos/${REPO}/releases/latest`),
+          fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`)
+        ]);
+
+        if (repoRes.ok) {
+          const repoData = await repoRes.json();
+          document.getElementById('repo-stars').textContent = (repoData.stargazers_count ?? 0).toLocaleString();
+        }
+
+        if (relRes.ok) {
+          const relData = await relRes.json();
+          document.getElementById('latest-version').textContent = relData.tag_name || 'N/A';
+
+          if (relData.published_at) {
+            const d = new Date(relData.published_at);
+            document.getElementById('release-date').textContent = d.toLocaleDateString('ar-DZ', {
+              year: 'numeric', month: 'short', day: 'numeric'
+            });
+          }
+
+          let latestDownloads = 0;
+          let ipkAsset = null;
+
+          if (Array.isArray(relData.assets)) {
+            for (const asset of relData.assets) {
+              latestDownloads += asset.download_count || 0;
+              if (asset.name.endsWith('.ipk')) {
+                ipkAsset = asset;
+              }
+            }
+          }
+
+          document.getElementById('latest-downloads').textContent = latestDownloads.toLocaleString();
+
+          if (ipkAsset) {
+            const mb = (ipkAsset.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('asset-size').textContent = `${mb} MB`;
+            document.getElementById('download-btn').href = ipkAsset.browser_download_url;
+            document.getElementById('install-command').textContent =
+              `wget -q --no-check-certificate "${ipkAsset.browser_download_url}" -O /tmp/mizos.ipk && opkg install --force-overwrite --force-reinstall /tmp/mizos.ipk`;
+          }
+        }
+
+        if (allRelRes.ok) {
+          const releases = await allRelRes.json();
+          let totalDownloads = 0;
+          if (Array.isArray(releases)) {
+            for (const rel of releases) {
+              if (Array.isArray(rel.assets)) {
+                for (const asset of rel.assets) {
+                  totalDownloads += asset.download_count || 0;
+                }
+              }
+            }
+          }
+          document.getElementById('total-downloads').textContent = totalDownloads.toLocaleString();
+        }
+      } catch (e) {
+        document.getElementById('latest-version').textContent = 'غير متاح';
+      }
+    }
+
+    function copyCmd() {
+      const text = document.getElementById('install-command').textContent.trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copy-btn');
+        const old = btn.textContent;
+        btn.textContent = 'تم النسخ ✓';
+        setTimeout(() => btn.textContent = old, 1800);
+      });
+    }
+
+    loadGitHubStats();
+  </script>
+</body>
+</html>
