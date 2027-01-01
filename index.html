@@ -6,18 +6,20 @@
   <title>MizOS Bootlogo Manager | mizou1984</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070a09;
-      --surface: #0e1613;
-      --card: rgba(16, 28, 24, 0.78);
-      --border: rgba(212, 175, 55, 0.25);
+      --bg: #040706;
+      --card: rgba(12, 22, 19, 0.72);
+      --card-hover: rgba(16, 30, 25, 0.88);
+      --border: rgba(212, 175, 55, 0.24);
+      --border-strong: rgba(212, 175, 55, 0.55);
       --emerald: #10b981;
-      --emerald-dark: #064e3b;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
       --gold: #d4af37;
-      --gold-light: #f3d97c;
-      --text: #f1f5f9;
+      --gold-light: #f6e296;
+      --gold-dark: #9e7b18;
+      --text: #f8fafc;
       --muted: #94a3b8;
     }
 
@@ -25,63 +27,165 @@
 
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
-        radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.12), transparent 35%),
-        var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 88% 10%, rgba(212, 175, 55, 0.16), transparent 55%),
+        radial-gradient(circle at 50% 90%, rgba(6, 78, 59, 0.22), transparent 50%),
+        linear-gradient(180deg, #040706 0%, #070d0b 55%, #040605 100%);
       color: var(--text);
       line-height: 1.7;
       min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: -1;
     }
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 18px 64px;
+      padding: 28px 18px 68px;
     }
 
-    /* Header / Hero */
+    /* Top Nav */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      margin-bottom: 24px;
+      border-radius: 16px;
+      background: rgba(10, 18, 15, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--gold-light);
+    }
+
+    .nav-logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #090d0b;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .nav-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.25); }
+    }
+
+    /* Hero */
     header {
       text-align: center;
-      padding: 48px 20px 40px;
-      border-radius: 24px;
-      background: linear-gradient(145deg, rgba(14, 24, 20, 0.92), rgba(7, 10, 9, 0.95));
+      padding: 64px 24px 52px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(16, 28, 24, 0.82) 0%, rgba(7, 11, 10, 0.94) 100%);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(246, 226, 150, 0.18);
       position: relative;
       overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 16px;
+      padding: 7px 18px;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid rgba(212, 175, 55, 0.42);
       color: var(--gold-light);
       font-size: 0.9rem;
       font-weight: 700;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
     }
 
     .brand-logo {
-      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-size: clamp(2.3rem, 5.5vw, 3.8rem);
       font-weight: 900;
-      letter-spacing: 1px;
-      background: linear-gradient(90deg, var(--gold-light), var(--gold), #b8860b);
+      line-height: 1.2;
+      background: linear-gradient(110deg, #fff4c4 0%, var(--gold) 45%, #b5891b 75%, var(--gold-light) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 8px;
+      filter: drop-shadow(0 6px 24px rgba(212, 175, 55, 0.22));
+      margin-bottom: 12px;
     }
 
     header p {
-      max-width: 680px;
-      margin: 0 auto 28px;
-      color: var(--muted);
-      font-size: 1.08rem;
+      max-width: 720px;
+      margin: 0 auto 32px;
+      color: #cbd5e1;
+      font-size: 1.1rem;
+    }
+
+    header code {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.95em;
     }
 
     .cta-group {
@@ -95,14 +199,14 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 12px 24px;
-      border-radius: 12px;
-      font-weight: 700;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 14px;
+      font-weight: 800;
       font-size: 1rem;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: all 0.22s ease;
       border: none;
       font-family: inherit;
     }
@@ -110,247 +214,59 @@
     .btn:hover { transform: translateY(-2px); }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--gold), #b5891b);
-      color: #0b0e0d;
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.25);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #b5891b);
+      color: #080b0a;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 14px 36px rgba(212, 175, 55, 0.45);
     }
 
     .btn-secondary {
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.12);
       color: #a7f3d0;
       border: 1px solid rgba(16, 185, 129, 0.45);
+      backdrop-filter: blur(8px);
     }
 
-    /* Stats */
+    .btn-secondary:hover {
+      background: rgba(16, 185, 129, 0.22);
+      box-shadow: 0 10px 24px var(--emerald-glow);
+    }
+
+    /* Stats Grid */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px;
       margin-top: 28px;
     }
 
     .stat-card {
       background: var(--card);
+      backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 22px 16px;
       text-align: center;
+      transition: all 0.22s ease;
+      position: relative;
+      overflow: hidden;
     }
 
-    .stat-label { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
-    .stat-value {
-      font-size: 1.7rem;
-      font-weight: 900;
-      color: var(--gold-light);
+    .stat-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
     }
 
-    /* Sections */
-    section { margin-top: 38px; }
-    .section-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: 16px;
-      color: var(--gold-light);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .stat-card.highlight {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.12), rgba(12, 22, 19, 0.85));
     }
 
-    /* Code Box */
-    .install-box {
-      background: #050807;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .install-cmd {
-      direction: ltr;
-      text-align: left;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.06);
-      padding: 14px;
-      border-radius: 10px;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
-    .install-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    /* Features */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-
-    .feature-card {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 16px;
-      padding: 22px;
-      transition: border-color 0.2s ease;
-    }
-
-    .feature-card:hover { border-color: var(--border); }
-    .feature-card h3 { color: #a7f3d0; margin-bottom: 8px; font-size: 1.12rem; }
-    .feature-card p { color: var(--muted); font-size: 0.95rem; }
-
-    footer {
-      margin-top: 52px;
-      text-align: center;
+    .stat-label {
       color: var(--muted);
-      font-size: 0.92rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 22px;
-    }
-
-    footer a { color: var(--gold-light); text-decoration: none; font-weight: 700; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="badge">Enigma2 Plugin • 4K UHD & Full-HD</div>
-      <div class="brand-logo">MizOS Bootlogo Manager</div>
-      <p>
-        مدير شعارات الإقلاع الاحترافي لأجهزة Enigma2 من تطوير <strong>mizou1984</strong> —
-        يتضمن واجهة Full-HD، خلفيات 4K حصرية بصيغة <code>.mvi</code>، وتحديثات تلقائية مباشرة من GitHub عبر زر <strong>INFO</strong>.
-      </p>
-      <div class="cta-group">
-        <a id="download-btn" class="btn btn-primary" href="https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/latest" target="_blank">
-          تحميل آخر إصدار (.ipk)
-        </a>
-        <a class="btn btn-secondary" href="https://github.com/mizouh1984/MizOS-Bootlogo-Manager" target="_blank">
-          صفحة المستودع على GitHub
-        </a>
-      </div>
-    </header>
-
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">آخر إصدار</div>
-        <div class="stat-value" id="latest-version">جاري التحميل...</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">إجمالي التحميلات</div>
-        <div class="stat-value" id="total-downloads">--</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">عدد النجوم</div>
-        <div class="stat-value" id="repo-stars">--</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">حزمة التثبيت</div>
-        <div class="stat-value" id="asset-size">--</div>
-      </div>
-    </div>
-
-    <section>
-      <h2 class="section-title">التثبيت السريع عبر Telnet / SSH</h2>
-      <div class="install-box">
-        <div class="install-cmd" id="install-command">
-          wget -q --no-check-certificate https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/latest/download/enigma2-plugin-extensions-mizos-bootlogo-manager_all.ipk -O /tmp/mizos.ipk && opkg install --force-overwrite --force-reinstall /tmp/mizos.ipk
-        </div>
-        <div class="install-actions">
-          <button class="btn btn-secondary" onclick="copyCmd()">نسخ الأمر</button>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <h2 class="section-title">أبرز المميزات</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <h3>خلفيات 4K حصرية</h3>
-          <p>مجموعة شعارات إقلاع مصممة خصيصاً باللمسة الزمردية والذهبية وشعار M2 MizOS جاهزة بصيغة .mvi.</p>
-        </div>
-        <div class="feature-card">
-          <h3>تحديث تلقائي (OTA)</h3>
-          <p>اضغط زر INFO داخل البلوجن للتحقق من أحدث إصدار على GitHub وتثبيته مباشرة بضغطة واحدة.</p>
-        </div>
-        <div class="feature-card">
-          <h3>واجهة Full-HD أنيقة</h3>
-          <p>تصميم 1920x1080 واضح مع أزرار تحكم عالية التباين ودعم استعراض الصور من USB/HDD/MMC.</p>
-        </div>
-        <div class="feature-card">
-          <h3>متوافق مع Enigma2</h3>
-          <p>يعمل بسلاسة على أجهزة Vu+ وDreambox وبقية أجهزة Enigma2 الحديثة بنظام Python 3.</p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      تطوير <a href="https://github.com/mizouh1984" target="_blank">mizouh1984</a> • جميع الحقوق محفوظة © 2027 MizOS Bootlogo Manager
-    </footer>
-  </div>
-
-  <script>
-    const REPO = 'mizouh1984/MizOS-Bootlogo-Manager';
-
-    async function loadGitHubStats() {
-      try {
-        const [repoRes, relRes] = await Promise.all([
-          fetch(`https://api.github.com/repos/${REPO}`),
-          fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-        ]);
-
-        if (repoRes.ok) {
-          const repoData = await repoRes.json();
-          document.getElementById('repo-stars').textContent = repoData.stargazers_count ?? 0;
-        }
-
-        if (relRes.ok) {
-          const relData = await relRes.json();
-          document.getElementById('latest-version').textContent = relData.tag_name || 'N/A';
-
-          let totalDownloads = 0;
-          let ipkAsset = null;
-
-          if (Array.isArray(relData.assets)) {
-            for (const asset of relData.assets) {
-              totalDownloads += asset.download_count || 0;
-              if (asset.name.endsWith('.ipk')) {
-                ipkAsset = asset;
-              }
-            }
-          }
-
-          document.getElementById('total-downloads').textContent = totalDownloads.toLocaleString();
-
-          if (ipkAsset) {
-            const mb = (ipkAsset.size / (1024 * 1024)).toFixed(2);
-            document.getElementById('asset-size').textContent = `${mb} MB`;
-            document.getElementById('download-btn').href = ipkAsset.browser_download_url;
-            document.getElementById('install-command').textContent =
-              `wget -q --no-check-certificate "${ipkAsset.browser_download_url}" -O /tmp/mizos.ipk && opkg install --force-overwrite --force-reinstall /tmp/mizos.ipk`;
-          }
-        }
-      } catch (e) {
-        document.getElementById('latest-version').textContent = 'غير متاح';
-      }
-    }
-
-    function copyCmd() {
-      const text = document.getElementById('install-command').textContent.trim();
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = event.target;
-        const old = btn.textContent;
-        btn.textContent = 'تم النسخ ✅';
-        setTimeout(() => btn.textContent = old, 1800);
-      });
-    }
-
-    loadGitHubStats();
-  </script>
-</body>
-</html>
+      font-size
