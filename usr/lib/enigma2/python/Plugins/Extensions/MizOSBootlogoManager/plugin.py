@@ -73,7 +73,7 @@ def get_mvi_files():
         if os.path.isdir(d):
             for path in sorted(glob.glob(os.path.join(d, "*.mvi"))):
                 name = os.path.basename(path)
-                if name in ("bootlogo.mvi", "backdrop.mvi", "bootlogo_wait.mvi") or name in seen:
+                if name in ("bootlogo.mvi", "backdrop.mvi", "bootlogo_wait.mvi", "bootlogo_wait.mvi") or name in seen:
                     continue
                 seen.add(name)
                 try:
