@@ -20,10 +20,11 @@ from Components.MenuList import MenuList
 from Components.Label import Label
 from enigma import eListboxPythonMultiContent, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
 
-PLUGIN_VERSION = "1.1.1"
+PLUGIN_VERSION = "1.2.0"
 GITHUB_USER = "mizouh1984"
 GITHUB_REPO = "MizOS-Bootlogo-Manager"
 VERSION_URL = "https://raw.githubusercontent.com/{}/{}/main/version.json".format(GITHUB_USER, GITHUB_REPO)
+GITHUB_BOOTLOGOS_API = "https://api.github.com/repos/{}/{}/contents/usr/share/mizos/bootlogos".format(GITHUB_USER, GITHUB_REPO)
 
 MVI_DIRS = [
     "/usr/share/mizos/bootlogos",
@@ -47,7 +48,12 @@ CONFIG_FILE = "/etc/enigma2/mizos_bootlogo.json"
 
 
 def load_config():
-    default = {"mode": "STATIC", "active": "01_minimal_obsidian.mvi"}
+    default = {
+        "mode": "STATIC",
+        "active": "01_minimal_obsidian.mvi",
+        "custom_repo": "",
+        "custom_path": "usr/share/mizos/bootlogos",
+    }
     if os.path.exists(CONFIG_FILE):
         try:
             with open(CONFIG_FILE, "r") as f:
@@ -73,7 +79,7 @@ def get_mvi_files():
         if os.path.isdir(d):
             for path in sorted(glob.glob(os.path.join(d, "*.mvi"))):
                 name = os.path.basename(path)
-                if name in ("bootlogo.mvi", "backdrop.mvi", "bootlogo_wait.mvi", "bootlogo_wait.mvi") or name in seen:
+                if name in ("bootlogo.mvi", "backdrop.mvi", "bootlogo_wait.mvi") or name in seen:
                     continue
                 seen.add(name)
                 try:
@@ -81,6 +87,30 @@ def get_mvi_files():
                 except Exception:
                     size_kb = 0.0
                 items.append((name, path, size_kb))
+    return items
+
+
+def fetch_github_bootlogos(cfg):
+    custom_repo = cfg.get("custom_repo", "").strip()
+    custom_path = cfg.get("custom_path", "usr/share/mizos/bootlogos").strip("/")
+    if custom_repo:
+        api_url = "https://api.github.com/repos/{}/contents/{}".format(custom_repo, custom_path)
+    else:
+        api_url = GITHUB_BOOTLOGOS_API
+
+    req = Request(api_url, headers={"User-Agent": "MizOS-Bootlogo-Manager/{}".format(PLUGIN_VERSION)})
+    raw = urlopen(req, timeout=10).read().decode("utf-8")
+    data = json.loads(raw)
+
+    items = []
+    if isinstance(data, list):
+        for obj in data:
+            name = obj.get("name", "")
+            dl_url = obj.get("download_url", "")
+            size_kb = obj.get("size", 0) / 1024.0
+            if name.lower().endswith(".mvi") and dl_url:
+                items.append((name, dl_url, size_kb))
+    items.sort(key=lambda x: x[0])
     return items
 
 
@@ -164,184 +194,4 @@ class MizOSBootlogoManager(Screen):
         <widget name="key_green" position="428,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#FFFFFF" backgroundColor="#2E7D32" transparent="1" zPosition="3" />
 
         <eLabel position="816,802" size="355,68" backgroundColor="#F9A825" zPosition="2" />
-        <widget name="key_yellow" position="816,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#000000" backgroundColor="#F9A825" transparent="1" zPosition="3" />
-
-        <eLabel position="1205,802" size="355,68" backgroundColor="#1565C0" zPosition="2" />
-        <widget name="key_blue" position="1205,802" size="355,68" font="Regular;28" halign="center" valign="center" foregroundColor="#FFFFFF" backgroundColor="#1565C0" transparent="1" zPosition="3" />
-    </screen>
-    """
-
-    def __init__(self, session):
-        Screen.__init__(self, session)
-        self.cfg = load_config()
-        self.view_mode = "MVI"
-        self.entries = []
-
-        self["status"] = Label("")
-        self["btn_update"] = Label("INFO : Auto Update")
-        self["key_red"] = Label("إغلاق / Close")
-        self["key_green"] = Label("تطبيق / Apply")
-        self["key_yellow"] = Label("وضع التبديل / Rotating")
-        self["key_blue"] = Label("صور USB/HDD")
-        self["list"] = BootlogoList([])
-
-        self["actions"] = ActionMap(
-            ["OkCancelActions", "ColorActions", "EPGSelectActions", "MenuActions"],
-            {
-                "cancel": self.on_red,
-                "red": self.on_red,
-                "green": self.on_green,
-                "ok": self.on_green,
-                "yellow": self.on_yellow,
-                "blue": self.on_blue,
-                "info": self.check_update,
-                "menu": self.check_update,
-            },
-            -1,
-        )
-
-        self.onLayoutFinish.append(self.load_mvi_list)
-
-    def update_status(self):
-        if self.view_mode == "MVI":
-            txt = "v{}  |  Mode: {}  |  Active: {}  |  GitHub: {}/{}".format(
-                PLUGIN_VERSION, self.cfg.get("mode", "STATIC"), self.cfg.get("active", "-"), GITHUB_USER, GITHUB_REPO
-            )
-            self["key_red"].setText("إغلاق / Close")
-            self["key_blue"].setText("صور USB/HDD")
-        else:
-            txt = "v{}  |  Custom Images (USB/HDD/MMC)  |  Place JPG/PNG in /media/hdd/bootlogos/".format(PLUGIN_VERSION)
-            self["key_red"].setText("رجوع / Back")
-            self["key_blue"].setText("إعادة الفحص / Rescan")
-        self["status"].setText(txt)
-
-    def load_mvi_list(self):
-        self.view_mode = "MVI"
-        self.entries = get_mvi_files()
-        active_name = self.cfg.get("active", "")
-        ui_list = []
-
-        for name, path, size_kb in self.entries:
-            is_act = (name == active_name)
-            label = "{}  ({:.1f} KB){}".format(format_display_name(name), size_kb, "  [ACTIVE]" if is_act else "")
-            ui_list.append(make_list_entry(label, is_act))
-
-        if not ui_list:
-            ui_list.append(make_list_entry("No built-in .mvi files found in /usr/share/mizos/bootlogos/"))
-
-        self["list"].setList(ui_list)
-        self.update_status()
-
-    def load_custom_list(self):
-        self.view_mode = "CUSTOM"
-        self.entries = scan_custom_images()
-        ui_list = []
-
-        for name, path, size_kb in self.entries:
-            folder = os.path.basename(os.path.dirname(path))
-            label = "{}  ({:.1f} KB)  [{}]".format(name, size_kb, folder)
-            ui_list.append(make_list_entry(label, False))
-
-        if not ui_list:
-            ui_list.append(make_list_entry("لا توجد صور JPG/PNG. ضع الصور في /media/hdd/bootlogos/ أو /media/usb/bootlogos/"))
-
-        self["list"].setList(ui_list)
-        self.update_status()
-
-    def on_red(self):
-        if self.view_mode == "CUSTOM":
-            self.load_mvi_list()
-        else:
-            self.close()
-
-    def on_green(self):
-        idx = self["list"].getSelectedIndex()
-        if not self.entries or idx < 0 or idx >= len(self.entries):
-            return
-
-        name, path, _ = self.entries[idx]
-        if self.view_mode == "MVI":
-            try:
-                shutil.copy2(path, ACTIVE_BOOTLOGO)
-                self.cfg["active"] = name
-                save_config(self.cfg)
-                self.load_mvi_list()
-                self.session.open(MessageBox, "تم تطبيق البوت لوجو بنجاح:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
-            except Exception as e:
-                self.session.open(MessageBox, "خطأ أثناء النسخ:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
-        else:
-            self.convert_and_apply_image(path, name)
-
-    def convert_and_apply_image(self, img_path, img_name):
-        out_mvi = "/tmp/custom_bootlogo.mvi"
-        cmd = 'ffmpeg -y -i "{}" -s 1920x1080 -f mpeg2video -b:v 8000k "{}"'.format(img_path, out_mvi)
-        try:
-            res = subprocess.call(cmd, shell=True)
-            if res == 0 and os.path.exists(out_mvi):
-                shutil.copy2(out_mvi, ACTIVE_BOOTLOGO)
-                self.cfg["active"] = img_name
-                save_config(self.cfg)
-                self.session.open(MessageBox, "تم تحويل الصورة وتطبيقها كبوت لوجو:\n{}".format(img_name), MessageBox.TYPE_INFO, timeout=4)
-            else:
-                self.session.open(MessageBox, "فشل التحويل. تأكد من تثبيت ffmpeg على الرسيفر.", MessageBox.TYPE_ERROR, timeout=5)
-        except Exception as e:
-            self.session.open(MessageBox, "خطأ: {}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
-
-    def on_yellow(self):
-        cur = self.cfg.get("mode", "STATIC")
-        new_mode = "ROTATING" if cur == "STATIC" else "STATIC"
-        self.cfg["mode"] = new_mode
-        save_config(self.cfg)
-        self.update_status()
-        self.session.open(MessageBox, "تم تغيير الوضع إلى: {}".format(new_mode), MessageBox.TYPE_INFO, timeout=3)
-
-    def on_blue(self):
-        self.load_custom_list()
-
-    def check_update(self):
-        try:
-            req = Request(VERSION_URL, headers={"User-Agent": "Mozilla/5.0"})
-            data = urlopen(req, timeout=8).read().decode("utf-8")
-            info = json.loads(data)
-            latest = info.get("version", PLUGIN_VERSION)
-            ipk_url = info.get("download_url", "")
-            notes = info.get("changelog", "")
-
-            if latest != PLUGIN_VERSION and ipk_url:
-                self.update_url = ipk_url
-                msg = "يتوفر تحديث جديد: v{}\nالإصدار الحالي: v{}\n\nالتغييرات:\n{}\n\nهل تريد التحديث الآن؟".format(
-                    latest, PLUGIN_VERSION, notes
-                )
-                self.session.openWithCallback(self.do_update, MessageBox, msg, MessageBox.TYPE_YESNO)
-            else:
-                self.session.open(MessageBox, "أنت تستخدم أحدث إصدار (v{}).".format(PLUGIN_VERSION), MessageBox.TYPE_INFO, timeout=4)
-        except Exception as e:
-            self.session.open(MessageBox, "تعذر التحقق من التحديث:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
-
-    def do_update(self, confirmed):
-        if not confirmed:
-            return
-        tmp_ipk = "/tmp/mizos-bootlogo-update.ipk"
-        try:
-            req = Request(self.update_url, headers={"User-Agent": "Mozilla/5.0"})
-            with open(tmp_ipk, "wb") as f:
-                f.write(urlopen(req, timeout=20).read())
-            subprocess.call("opkg install --force-overwrite {}".format(tmp_ipk), shell=True)
-            self.session.open(MessageBox, "تم التحديث بنجاح! يرجى إعادة تشغيل واجهة Enigma2.", MessageBox.TYPE_INFO, timeout=5)
-        except Exception as e:
-            self.session.open(MessageBox, "فشل تثبيت التحديث:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
-
-
-def main(session, **kwargs):
-    session.open(MizOSBootlogoManager)
-
-
-def Plugins(**kwargs):
-    return [
-        PluginDescriptor(
-            name="MizOS Bootlogo Manager",
-            description="Full-HD Bootlogo Manager by mizouh1984",
-            where=PluginDescriptor.WHERE_PLUGINMENU,
-            fnc=main,
-        )
-    ]
+        <widget name="
