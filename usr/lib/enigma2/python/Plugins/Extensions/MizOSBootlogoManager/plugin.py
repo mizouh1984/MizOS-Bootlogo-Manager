@@ -4,7 +4,9 @@ from __future__ import absolute_import, print_function
 import os
 import json
 import glob
+import time
 import shutil
+import threading
 import subprocess
 
 try:
@@ -18,9 +20,9 @@ from Screens.MessageBox import MessageBox
 from Components.ActionMap import ActionMap
 from Components.MenuList import MenuList
 from Components.Label import Label
-from enigma import eListboxPythonMultiContent, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
+from enigma import eListboxPythonMultiContent, eTimer, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
 
-PLUGIN_VERSION = "1.2.6"
+PLUGIN_VERSION = "1.2.7"
 GITHUB_USER = "mizouh1984"
 GITHUB_REPO = "MizOS-Bootlogo-Manager"
 VERSION_URL = "https://raw.githubusercontent.com/{}/{}/main/version.json".format(GITHUB_USER, GITHUB_REPO)
@@ -99,7 +101,7 @@ def fetch_github_bootlogos(cfg):
         api_url = GITHUB_BOOTLOGOS_API
 
     req = Request(api_url, headers={"User-Agent": "MizOS-Bootlogo-Manager/{}".format(PLUGIN_VERSION)})
-    raw = urlopen(req, timeout=10).read().decode("utf-8")
+    raw = urlopen(req, timeout=12).read().decode("utf-8")
     data = json.loads(raw)
 
     items = []
@@ -110,7 +112,7 @@ def fetch_github_bootlogos(cfg):
             size_kb = obj.get("size", 0) / 1024.0
             if name.lower().endswith(".mvi") and dl_url:
                 items.append((name, dl_url, size_kb))
-    items.sort(key=lambda x: x[0])
+    items.sort(key=lambda x: x[0], reverse=True)
     return items
 
 
@@ -259,6 +261,17 @@ class MizOSBootlogoManager(Screen):
         self.cfg = load_config()
         self.view_mode = "MVI"  # MVI | GITHUB | CUSTOM
         self.entries = []
+        self._last_blue_ts = 0.0
+        self._gh_loading = False
+        self._gh_done = False
+        self._gh_items = []
+        self._gh_error = None
+
+        self._gh_timer = eTimer()
+        try:
+            self._gh_timer.callback.append(self._poll_github_result)
+        except Exception:
+            self._gh_timer_conn = self._gh_timer.timeout.connect(self._poll_github_result)
 
         self["status"] = Label("")
         self["btn_update"] = Label("INFO : Auto Update")
@@ -284,29 +297,48 @@ class MizOSBootlogoManager(Screen):
         )
 
         self.onLayoutFinish.append(self.load_mvi_list)
+        self.onClose.append(self._stop_timer)
+
+    def _stop_timer(self):
+        try:
+            self._gh_timer.stop()
+        except Exception:
+            pass
 
     def update_status(self):
         if self.view_mode == "MVI":
-            txt = "v{}  |  Mode: {}  |  Active: {}  |  Local MVI".format(
-                PLUGIN_VERSION, self.cfg.get("mode", "STATIC"), self.cfg.get("active", "-")
+            txt = "v{}  |  Mode: {}  |  Active: {}  |  Local MVI ({})".format(
+                PLUGIN_VERSION,
+                self.cfg.get("mode", "STATIC"),
+                self.cfg.get("active", "-"),
+                len(self.entries),
             )
             self["key_red"].setText("Close")
             self["key_green"].setText("Apply")
             self["key_blue"].setText("GitHub Online")
         elif self.view_mode == "GITHUB":
             repo = self.cfg.get("custom_repo", "").strip() or "{}/{}".format(GITHUB_USER, GITHUB_REPO)
-            txt = "v{}  |  GitHub Online Bootlogos  |  Repo: {}".format(PLUGIN_VERSION, repo)
+            if self._gh_loading:
+                txt = "v{}  |  Loading GitHub Online Bootlogos...  |  Repo: {}".format(PLUGIN_VERSION, repo)
+            else:
+                txt = "v{}  |  GitHub Online ({} files)  |  Repo: {}".format(
+                    PLUGIN_VERSION, len(self.entries), repo
+                )
             self["key_red"].setText("Back")
             self["key_green"].setText("Download & Apply")
             self["key_blue"].setText("USB/HDD Images")
         else:
-            txt = "v{}  |  Custom Images (USB/HDD/MMC)  |  /media/hdd/bootlogos/".format(PLUGIN_VERSION)
+            txt = "v{}  |  Custom Images ({})  |  /media/hdd/bootlogos/".format(
+                PLUGIN_VERSION, len(self.entries)
+            )
             self["key_red"].setText("Back")
             self["key_green"].setText("Convert & Apply")
             self["key_blue"].setText("Rescan")
         self["status"].setText(txt)
 
     def load_mvi_list(self):
+        self._stop_timer()
+        self._gh_loading = False
         self.view_mode = "MVI"
         self.entries = get_mvi_files()
         active_name = self.cfg.get("active", "")
@@ -326,9 +358,45 @@ class MizOSBootlogoManager(Screen):
     def load_github_list(self):
         self.view_mode = "GITHUB"
         self.entries = []
+        self._gh_loading = True
+        self._gh_done = False
+        self._gh_items = []
+        self._gh_error = None
+
+        self["list"].setList([make_list_entry("Loading bootlogos from GitHub, please wait...")])
+        self.update_status()
+
+        cfg_copy = dict(self.cfg)
+
+        def worker():
+            try:
+                items = fetch_github_bootlogos(cfg_copy)
+                self._gh_items = items
+            except Exception as e:
+                self._gh_error = str(e)
+            finally:
+                self._gh_done = True
+
+        t = threading.Thread(target=worker)
+        t.daemon = True
+        t.start()
+        self._gh_timer.start(150, False)
+
+    def _poll_github_result(self):
+        if not self._gh_done:
+            return
+        self._stop_timer()
+        self._gh_loading = False
+
+        if self.view_mode != "GITHUB":
+            return
+
         ui_list = []
-        try:
-            self.entries = fetch_github_bootlogos(self.cfg)
+        if self._gh_error is not None:
+            self.entries = []
+            ui_list.append(make_list_entry("GitHub API Error: {}".format(self._gh_error)))
+        else:
+            self.entries = self._gh_items
             active_name = self.cfg.get("active", "")
             for name, url, size_kb in self.entries:
                 is_act = (name == active_name)
@@ -338,13 +406,17 @@ class MizOSBootlogoManager(Screen):
                 ui_list.append(make_list_entry(label, is_act))
             if not ui_list:
                 ui_list.append(make_list_entry("No .mvi files found in the GitHub folder."))
-        except Exception as e:
-            ui_list.append(make_list_entry("GitHub API Error: {}".format(str(e))))
 
         self["list"].setList(ui_list)
+        try:
+            self["list"].moveToIndex(0)
+        except Exception:
+            pass
         self.update_status()
 
     def load_custom_list(self):
+        self._stop_timer()
+        self._gh_loading = False
         self.view_mode = "CUSTOM"
         self.entries = scan_custom_images()
         ui_list = []
@@ -367,6 +439,8 @@ class MizOSBootlogoManager(Screen):
             self.close()
 
     def on_green(self):
+        if self._gh_loading:
+            return
         idx = self["list"].getSelectedIndex()
         if not self.entries or idx < 0 or idx >= len(self.entries):
             return
@@ -400,7 +474,10 @@ class MizOSBootlogoManager(Screen):
             shutil.copy2(tmp_path, os.path.join(local_dir, name))
             self.cfg["active"] = name
             save_config(self.cfg)
-            self.load_github_list()
+            self._gh_items = self.entries
+            self._gh_error = None
+            self._gh_done = True
+            self._poll_github_result()
             self.session.open(MessageBox, "Downloaded and applied:\n{}".format(name), MessageBox.TYPE_INFO, timeout=4)
         except Exception as e:
             self.session.open(MessageBox, "Download failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
@@ -429,6 +506,11 @@ class MizOSBootlogoManager(Screen):
         self.session.open(MessageBox, "Mode changed to: {}".format(new_mode), MessageBox.TYPE_INFO, timeout=3)
 
     def on_blue(self):
+        now = time.time()
+        if self._gh_loading or (now - self._last_blue_ts) < 0.8:
+            return
+        self._last_blue_ts = now
+
         if self.view_mode == "MVI":
             self.load_github_list()
         elif self.view_mode == "GITHUB":
