@@ -20,7 +20,7 @@ from Components.MenuList import MenuList
 from Components.Label import Label
 from enigma import eListboxPythonMultiContent, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
 
-PLUGIN_VERSION = "1.1.0"
+PLUGIN_VERSION = "1.1.1"
 GITHUB_USER = "mizouh1984"
 GITHUB_REPO = "MizOS-Bootlogo-Manager"
 VERSION_URL = "https://raw.githubusercontent.com/{}/{}/main/version.json".format(GITHUB_USER, GITHUB_REPO)
@@ -73,7 +73,7 @@ def get_mvi_files():
         if os.path.isdir(d):
             for path in sorted(glob.glob(os.path.join(d, "*.mvi"))):
                 name = os.path.basename(path)
-                if name in ("bootlogo.mvi", "backdrop.mvi") or name in seen:
+                if name in ("bootlogo.mvi", "backdrop.mvi", "bootlogo_wait.mvi") or name in seen:
                     continue
                 seen.add(name)
                 try:
