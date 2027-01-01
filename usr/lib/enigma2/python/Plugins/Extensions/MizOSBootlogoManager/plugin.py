@@ -488,6 +488,7 @@ def Plugins(**kwargs):
             name="MizOS Bootlogo Manager",
             description="Full-HD Bootlogo Manager by mizouh1984",
             where=PluginDescriptor.WHERE_PLUGINMENU,
+            icon="plugin.png",
             fnc=main,
         )
     ]
