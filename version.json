@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
-  "download_url": "https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/download/v1.2.0/enigma2-plugin-extensions-mizos-bootlogo-manager_1.2.0_all.ipk",
+  "version": "1.2.1",
+  "download_url": "https://github.com/mizouh1984/MizOS-Bootlogo-Manager/releases/download/v1.2.1/enigma2-plugin-extensions-mizos-bootlogo-manager_1.2.1_all.ipk",
   "changelog": "- Full-HD 1920x1080 skin redesign\n- High-contrast colored footer buttons\n- Added Auto Update via INFO/MENU button (GitHub OTA)\n- Fixed Blue button USB/HDD/MMC custom JPG/PNG scanning"
 }
