@@ -1,0 +1,29 @@
+name: Build IPK and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract version
+        id: ver
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+      - name: Build IPK
+        run: ./build_ipk.sh "${{ steps.ver.outputs.VERSION }}"
+      - name: Update version.json
+        run: |
+          jq --arg v "${{ steps.ver.outputs.VERSION }}" \
+             --arg url "https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}/enigma2-plugin-extensions-mizos-bootlogo-manager_${{ steps.ver.outputs.VERSION }}_all.ipk" \
+             '.version = $v | .download_url = $url' version.json > version.tmp && mv version.tmp version.json
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "*.ipk"

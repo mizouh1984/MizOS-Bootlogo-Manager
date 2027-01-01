@@ -1,0 +1,8 @@
+Package: enigma2-plugin-extensions-mizos-bootlogo-manager
+Version: 1.1.0
+Section: extra
+Priority: optional
+Architecture: all
+Maintainer: mizouh1984
+Description: MizOS Bootlogo Manager Full-HD for Enigma2 with OTA auto-update
+Homepage: https://github.com/mizouh1984/MizOS-Bootlogo-Manager
