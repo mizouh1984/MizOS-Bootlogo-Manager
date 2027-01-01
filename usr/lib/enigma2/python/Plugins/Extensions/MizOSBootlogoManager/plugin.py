@@ -20,7 +20,7 @@ from Components.MenuList import MenuList
 from Components.Label import Label
 from enigma import eListboxPythonMultiContent, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
 
-PLUGIN_VERSION = "1.2.1"
+PLUGIN_VERSION = "1.2.4"
 GITHUB_USER = "mizouh1984"
 GITHUB_REPO = "MizOS-Bootlogo-Manager"
 VERSION_URL = "https://raw.githubusercontent.com/{}/{}/main/version.json".format(GITHUB_USER, GITHUB_REPO)
