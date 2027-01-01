@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+code = '''# -*- coding: utf-8 -*-
 from __future__ import absolute_import, print_function
 
 import os
@@ -20,7 +20,7 @@ from Components.MenuList import MenuList
 from Components.Label import Label
 from enigma import eListboxPythonMultiContent, gFont, RT_HALIGN_LEFT, RT_VALIGN_CENTER
 
-PLUGIN_VERSION = "1.2.0"
+PLUGIN_VERSION = "1.2.1"
 GITHUB_USER = "mizouh1984"
 GITHUB_REPO = "MizOS-Bootlogo-Manager"
 VERSION_URL = "https://raw.githubusercontent.com/{}/{}/main/version.json".format(GITHUB_USER, GITHUB_REPO)
@@ -165,6 +165,59 @@ class BootlogoList(MenuList):
         MenuList.__init__(self, items, enableWrapAround=True, content=eListboxPythonMultiContent)
         self.l.setFont(0, gFont("Regular", 32))
         self.l.setItemHeight(62)
+
+
+class MizOSUpdateDialog(Screen):
+    skin = """
+    <screen name="MizOSUpdateDialog" position="center,center" size="1100,620" title="MizOS Update" flags="wfNoBorder" backgroundColor="#0F1020">
+        <!-- Header -->
+        <eLabel position="0,0" size="1100,86" backgroundColor="#1B1D36" zPosition="1" />
+        <eLabel text="MizOS Bootlogo Manager  -  Update Available" position="36,18" size="1028,50" font="Regular;34" valign="center" foregroundColor="#FFFFFF" transparent="1" zPosition="2" />
+        <eLabel position="0,86" size="1100,3" backgroundColor="#6A1B9A" zPosition="2" />
+
+        <!-- Version Info -->
+        <widget name="ver_info" position="40,112" size="1020,48" font="Regular;28" halign="center" valign="center" foregroundColor="#FFE082" transparent="1" zPosition="2" />
+
+        <!-- Changelog Box -->
+        <eLabel position="40,176" size="1020,310" backgroundColor="#16182C" zPosition="1" />
+        <eLabel text="Changelog:" position="64,190" size="972,38" font="Regular;26" foregroundColor="#90CAF9" transparent="1" zPosition="2" />
+        <widget name="changelog" position="64,234" size="972,240" font="Regular;24" halign="left" valign="top" foregroundColor="#FFFFFF" transparent="1" zPosition="2" />
+
+        <!-- Footer -->
+        <eLabel position="0,512" size="1100,108" backgroundColor="#14162A" zPosition="1" />
+        <eLabel position="40,512" size="1020,2" backgroundColor="#3B4270" zPosition="2" />
+
+        <eLabel position="120,536" size="380,60" backgroundColor="#C62828" zPosition="2" />
+        <widget name="key_red" position="120,536" size="380,60" font="Regular;26" halign="center" valign="center" foregroundColor="#FFFFFF" transparent="1" zPosition="3" />
+
+        <eLabel position="600,536" size="380,60" backgroundColor="#2E7D32" zPosition="2" />
+        <widget name="key_green" position="600,536" size="380,60" font="Regular;26" halign="center" valign="center" foregroundColor="#FFFFFF" transparent="1" zPosition="3" />
+    </screen>
+    """
+
+    def __init__(self, session, current_ver, latest_ver, changelog):
+        Screen.__init__(self, session)
+        self["ver_info"] = Label("Current: v{}    --->    New: v{}".format(current_ver, latest_ver))
+        self["changelog"] = Label(changelog.strip() if changelog else "Performance improvements and bug fixes.")
+        self["key_red"] = Label("Cancel")
+        self["key_green"] = Label("Update Now")
+
+        self["actions"] = ActionMap(
+            ["OkCancelActions", "ColorActions"],
+            {
+                "cancel": self.on_cancel,
+                "red": self.on_cancel,
+                "ok": self.on_confirm,
+                "green": self.on_confirm,
+            },
+            -1,
+        )
+
+    def on_cancel(self):
+        self.close(False)
+
+    def on_confirm(self):
+        self.close(True)
 
 
 class MizOSBootlogoManager(Screen):
@@ -394,12 +447,20 @@ class MizOSBootlogoManager(Screen):
 
             if latest != PLUGIN_VERSION and ipk_url:
                 self.update_url = ipk_url
-                msg = "New update available: v{}\nCurrent version: v{}\n\nChangelog:\n{}\n\nUpdate now?".format(
-                    latest, PLUGIN_VERSION, notes
+                self.session.openWithCallback(
+                    self.do_update,
+                    MizOSUpdateDialog,
+                    PLUGIN_VERSION,
+                    latest,
+                    notes,
                 )
-                self.session.openWithCallback(self.do_update, MessageBox, msg, MessageBox.TYPE_YESNO)
             else:
-                self.session.open(MessageBox, "You are on the latest version (v{}).".format(PLUGIN_VERSION), MessageBox.TYPE_INFO, timeout=4)
+                self.session.open(
+                    MessageBox,
+                    "You are on the latest version (v{}).".format(PLUGIN_VERSION),
+                    MessageBox.TYPE_INFO,
+                    timeout=4,
+                )
         except Exception as e:
             self.session.open(MessageBox, "Update check failed:\n{}".format(str(e)), MessageBox.TYPE_ERROR, timeout=5)
 
@@ -430,3 +491,9 @@ def Plugins(**kwargs):
             fnc=main,
         )
     ]
+'''
+
+with open("plugin.py", "w", encoding="utf-8") as f:
+    f.write(code)
+
+print("plugin.py created successfully.")
